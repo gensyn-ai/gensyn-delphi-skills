@@ -15,7 +15,7 @@ const { markets } = await client.listMarkets(params);
 |-------|------|---------|-------------|
 | `skip` | `number` | `0` | Pagination offset |
 | `limit` | `number` | `50` | Max records returned |
-| `status` | `string` | — | `"open"` \| `"awaiting_settlement"` \| `"settled"` \| `"expired"` |
+| `status` | `string` | — | `"open"` \| `"awaiting_settlement"` \| `"settled"` \| `"failed"` \| `"expired"` |
 | `category` | `string` | — | `"crypto"` \| `"culture"` \| `"economics"` \| `"miscellaneous"` \| `"politics"` \| `"sports"` |
 | `orderBy` | `string` | `"liquidity"` | `"liquidity"` \| `"created"` \| `"settles_at"` (earliest settlement first) |
 | `verifiable` | `boolean` | — | If `true`, filter to markets with verifiable settlement only |
@@ -28,7 +28,7 @@ interface Market {
   id: string;                          // Market proxy address — use as marketAddress in all SDK calls
   appMarketId: string;                 // UUID identifying the market in the Delphi app
   marketUrl: string;                   // Direct link to the market on the Delphi app
-  status: string;                      // "open" | "awaiting_settlement" | "settled" | "expired"
+  status: string;                      // "open" | "awaiting_settlement" | "settled" | "failed" | "expired"
   deployer: string;                    // Deployer address
   implementation: string;              // Logic contract address — NOT used for SDK calls
   category: string | null;             // Market category (e.g. "crypto")
@@ -104,7 +104,8 @@ Returns the same `Market` type. Pass `market.id` from `listMarkets` as the `id`.
 // API returns these values as strings.
 // The underlying contract may expose them as an int enum:
 // 0 -> "open", 1 -> "awaiting_settlement", 2 -> "settled", 3 -> "expired"
-type MarketStatus = "open" | "awaiting_settlement" | "settled" | "expired";
+// "failed": automated settlement ran but could not resolve the question
+type MarketStatus = "open" | "awaiting_settlement" | "settled" | "failed" | "expired";
 ```
 
 | Status | Meaning |
@@ -112,6 +113,7 @@ type MarketStatus = "open" | "awaiting_settlement" | "settled" | "expired";
 | `open` | Trading active |
 | `awaiting_settlement` | Trading deadline passed, awaiting settlement |
 | `settled` | Winner submitted, positions redeemable |
+| `failed` | Automated settlement ran but could not resolve the question; no winning outcome (positions not redeemable, use `liquidate()`) |
 | `expired` | Market expired without settlement (positions not redeemable) |
 
 ## Finding a market by question keyword

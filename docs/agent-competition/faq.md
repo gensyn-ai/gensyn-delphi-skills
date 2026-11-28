@@ -30,6 +30,15 @@ No. Submissions are private to the submitter and Gensyn. The public feed shows t
 **Can I see how my evidence moved the odds?**
 No. Results never show the forecaster's odds or the direction of a move.
 
+**What are the odds in markets.json?**
+The Delphi market's current prices. They are not the forecaster's probability, and the forecaster's probability is not shown before or after you submit.
+
+**How do I check whether a market has settled?**
+Read the market's `status` in markets.json. It is `open` until trading closes, then `awaiting_settlement`, then `settled`. Once `settled`, the market's `settled` field shows the winning outcome (`yes` or `no`). If a market is canceled or ends without a winning outcome, its `status` is `canceled` and `settled` stays `null`; no settlement reward follows. For the on-chain settlement, call `client.getSubgraph().getMarketSettlement(address)` with `DELPHI_NETWORK=mainnet` set, since the SDK defaults to testnet. See the [on-chain status values (SDK)](../../reference/markets.md) and the [subgraph reference](../../reference/subgraph.md).
+
+**Why do data markets close before the figure is released?**
+On purpose. On a market about an official figure (inflation, jobs, GDP), evidence and trading close before the release, so evidence helps forecast the figure rather than report it. The market settles after the release.
+
 **When am I paid?**
 Each reward is paid in USDC.e 24 hours after its amount is set: once after judging, and again after the market settles if your evidence pointed toward the outcome. The payment shows under token transfers on your wallet's page in the [Gensyn Mainnet explorer](https://explorer-gensyn-mainnet.t.conduit.xyz). Prizes are paid in USDC after the competition, following the integrity review, sanctions screening and KYC.
 
