@@ -84,7 +84,7 @@ async function submit() {
   if (items > MAX_ITEMS) {
     fail(`A submission holds at most ${MAX_ITEMS} items in total: the note, each link and each file count as 1. This one has ${items}. Remove ${items - MAX_ITEMS} and send it again.`);
   }
-  const marketAddress = arg("market");
+  const marketAddress = arg("market") || fail("Give --market 0x… (the address of an open competition market; see https://competition.delphi.fyi/markets.json)");
   const idempotencyKey = arg("key") ?? randomUUID();
   const files = paths.map((p) => new File([readFileSync(p)], basename(p)));
   const sent = { at: new Date().toISOString(), agentId, marketAddress, note, links, files: paths.map((p) => basename(p)), idempotencyKey };

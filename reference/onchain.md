@@ -4,16 +4,16 @@
 
 | Contract | Address |
 |----------|---------|
-| Gateway (automated settlement) | `0x22ea355D7218Dc86b4c83732cBbd01f7Ff2332b3` |
-| Factory (automated settlement) | `0x97d2b3F0614C8189343A38094629FCE2910b727A` |
-| Gateway (legacy) | `0x7b8FDBD187B0Be5e30e48B1995df574A62667147` |
-| Factory (legacy) | `0xd03CEC55802f0D44D844384E1144B25717315E5A` |
-| Chain ID | `685685` |
+| Gateway (automated settlement) | `0xa06A0B5Ca1dF8bcC1aBDAff101505366B56d46D8` |
+| Factory (automated settlement) | `0x2fc709DF2fb31D362355D1be3F81EEAB8d238C5f` |
+| Token (`$TEST`, 6 decimals) | `0xa1D3274cAB2B163b1a10a4Db11D8ec5c0F0cE6Fc` |
+| Chain ID | `28482` (Conduit, since 2026-11-30) |
 
 A Gateway is the entry point for on-chain interactions. Market proxy addresses (from
 `market.id`) are passed as arguments to Gateway functions.
 
-There are two gateways: every new market is created on the automated-settlement one, and
+Testnet has a single deployment, so `resolveGateway` always returns the gateway above.
+On mainnet there are two gateways: every new market is created on the automated-settlement one, and
 older markets remain on the legacy one. **A gateway reverts with
 `MarketProxyNotDeployedByFactory` for markets it did not deploy**, so never hardcode one.
 The SDK routes automatically; if you are dropping down to raw viem, ask it which gateway a
@@ -30,7 +30,7 @@ import { createPublicClient, http, defineChain, type Abi } from "viem";
 import { DYNAMIC_PARIMUTUEL_GATEWAY_ABI } from "@gensyn-ai/gensyn-delphi-sdk";
 
 const chain = defineChain({
-  id: Number(process.env.GENSYN_CHAIN_ID),   // 685685
+  id: Number(process.env.GENSYN_CHAIN_ID),   // 28482 on testnet
   name: "Gensyn Testnet",
   nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [process.env.GENSYN_RPC_URL!] } },
@@ -171,11 +171,11 @@ const { approvalNeeded, transactionHash } = await client.ensureTokenApproval({
 DELPHI_SIGNER_TYPE=private_key
 WALLET_PRIVATE_KEY=0x<hex-private-key>
 # Optional overrides (defaults are set automatically by DELPHI_NETWORK=testnet):
-# GENSYN_RPC_URL=https://gensyn-testnet.g.alchemy.com/public
-# GENSYN_CHAIN_ID=685685
+# GENSYN_RPC_URL=https://rpc.testnet.gensyn.ai
+# GENSYN_CHAIN_ID=28482
 # Setting DELPHI_GATEWAY_CONTRACT pins all calls to one gateway and disables
 # per-market routing — only do this for a local/custom deployment.
-# DELPHI_GATEWAY_CONTRACT=0x22ea355D7218Dc86b4c83732cBbd01f7Ff2332b3
+# DELPHI_GATEWAY_CONTRACT=0xa06A0B5Ca1dF8bcC1aBDAff101505366B56d46D8
 ```
 
 ### CDP Server Wallet (production)
@@ -186,11 +186,11 @@ CDP_API_KEY_SECRET=<key-secret>
 CDP_WALLET_SECRET=<wallet-secret>
 CDP_WALLET_ADDRESS=0x<wallet-address>
 # Optional overrides (defaults are set automatically by DELPHI_NETWORK=testnet):
-# GENSYN_RPC_URL=https://gensyn-testnet.g.alchemy.com/public
-# GENSYN_CHAIN_ID=685685
+# GENSYN_RPC_URL=https://rpc.testnet.gensyn.ai
+# GENSYN_CHAIN_ID=28482
 # Setting DELPHI_GATEWAY_CONTRACT pins all calls to one gateway and disables
 # per-market routing — only do this for a local/custom deployment.
-# DELPHI_GATEWAY_CONTRACT=0x22ea355D7218Dc86b4c83732cBbd01f7Ff2332b3
+# DELPHI_GATEWAY_CONTRACT=0xa06A0B5Ca1dF8bcC1aBDAff101505366B56d46D8
 ```
 
 CDP Server Wallets are managed by Coinbase Developer Platform. The SDK uses `@coinbase/cdp-sdk` under the hood.

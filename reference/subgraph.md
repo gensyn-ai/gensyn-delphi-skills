@@ -17,14 +17,14 @@ const subgraph = client.getSubgraph();
 
 1. `config.subgraphUrl` (constructor option on `DelphiClient`)
 2. `DELPHI_SUBGRAPH_URL` environment variable
-3. Network default (testnet or mainnet)
+3. Network default (mainnet only)
 
 | Network | Default endpoint |
 |---------|-----------------|
-| testnet | `https://api.goldsky.com/api/public/project_cmnoqdag1obop01z3efnu8ssq/subgraphs/delphi-testnet-autoset/1.0.0/gn` |
+| testnet | none yet (the Conduit testnet, chain 28482, has no subgraph); set `DELPHI_SUBGRAPH_URL` |
 | mainnet | `https://api.goldsky.com/api/public/project_cmnoqdag1obop01z3efnu8ssq/subgraphs/delphi-mainnet-autoset/1.0.0/gn` |
 
-Both defaults index the **automated-settlement gateway only**. Markets created before
+The mainnet default indexes the **automated-settlement gateway only**. Markets created before
 automated settlement live on the legacy gateway and are indexed by the older
 `delphi-testnet` / `delphi-mainnet` subgraphs. A query for a legacy market against the
 default endpoint returns an **empty result rather than an error**, so if you are looking

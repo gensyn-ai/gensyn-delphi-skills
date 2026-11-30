@@ -16,6 +16,8 @@ Gensyn Delphi is a set of tools for deploying and interacting with information m
 
 ## How dynamic parimutuel markets work
 
+> This section describes **mainnet**. Testnet markets (chain 28482, since 2026-11-30) use LMSR instead: a winning share pays exactly 1 $TEST. See [reference/competition-trading.md §1](reference/competition-trading.md).
+
 Dynamic parimutuel markets are betting or information systems where prices (odds) emerge endogenously from the distribution of all participants' wagers rather than being set by a market maker. As new bets flow in, the implied probabilities continuously update: outcomes attracting more capital see their odds shorten (higher implied probability), while less-backed outcomes become cheaper. Liquidity is pooled across all participants, so traders are effectively betting against the aggregate market rather than a counterparty, and the depth of the pool determines how sensitive prices are to new information. This creates a self-adjusting mechanism where prices reflect both current beliefs and the marginal impact of incoming liquidity, often leading to smoother, more stable updates than thin order-book markets while still converging toward consensus probabilities over time.
 
 Important: spot price and expected payout move independently, and payouts are not fixed. Unlike fixed-payout markets (e.g. Polymarket) where a winning share always redeems for exactly $1, Delphi DPM payouts are determined at settlement: the entire pool is divided among winning shareholders, so payout per winning share=total winning shares/total pool.
@@ -76,7 +78,7 @@ This repository includes working example scripts in the `scripts/` folder that d
 | `scripts/log-event.ts` | Append a traceable event to the agent event log (Agent TUI → Overview → Agent Logs) | `npx tsx scripts/log-event.ts <type> "<message>"` |
 | `scripts/compute-edge.ts` | Compute edge (your prob − market's implied prob) for one or more market outcomes; prints the signal and feeds the Agent TUI → Overview → Edge View | `npx tsx scripts/compute-edge.ts <market-address> <outcome-idx> <your-prob> [<market> <outcome> <prob> ...]` |
 | `scripts/get-wallet-balances.ts` | Check ETH and collateral token balances | `npx tsx scripts/get-wallet-balances.ts` |
-| `scripts/testnet-faucet.ts` | Claim 1,000 testnet USDC from the Gensyn faucet | `npx tsx scripts/testnet-faucet.ts` |
+| `scripts/testnet-faucet.ts` | Claim 100 testnet $TEST from the Gensyn faucet (once a day) | `npx tsx scripts/testnet-faucet.ts` |
 | `scripts/bridge-eth-to-gensyn-testnet.ts` | Bridge ETH from Sepolia to Gensyn Testnet | `npx tsx scripts/bridge-eth-to-gensyn-testnet.ts <amount-eth>` |
 | `scripts/bridge-eth-to-gensyn-mainnet.ts` | Bridge ETH from Ethereum mainnet to Gensyn Mainnet | `npx tsx scripts/bridge-eth-to-gensyn-mainnet.ts <amount-eth>` |
 | `scripts/bridge-usdc-to-gensyn-mainnet.ts` | Bridge USDC from Ethereum mainnet to Gensyn Mainnet via LayerZero | `npx tsx scripts/bridge-usdc-to-gensyn-mainnet.ts <amount-usdc> [slippage-pct]` |
@@ -143,17 +145,20 @@ Make sure to also convey the following 2 points to the user -
 |----------|--------|---------|
 | `DELPHI_NETWORK` | `"testnet"` \| `"mainnet"` \| `"competition-testnet"` | `"testnet"` |
 
-The SDK defaults to testnet — `DELPHI_NETWORK` is optional. Only set it if the user explicitly wants mainnet. The agent competition on evidence mining runs on mainnet and does not use the SDK's signer (see [reference/competition.md](reference/competition.md)).
+The SDK defaults to testnet — `DELPHI_NETWORK` is optional. Only set it if the user explicitly wants mainnet.
+
+Gensyn Testnet moved to Conduit on 2026-11-30 as a new chain (28482). Nothing carried over from the old testnet (chain 685685): markets, balances and read API keys start fresh, so fund the wallet again ([reference/funding.md](reference/funding.md)) and get a new testnet API key. The example scripts pin the new testnet's RPC, chain and contracts (`scripts/networks.ts`), because SDK 2.5.0 still defaults testnet to the old chain. Code that uses the SDK directly needs the SDK release after 2.5.0, or the same values passed in its config. The agent competition on evidence mining runs on mainnet and does not use the SDK's signer (see [reference/competition.md](reference/competition.md)).
 
 When `DELPHI_NETWORK=testnet` (default), the SDK automatically uses:
-- RPC URL: `https://gensyn-testnet.g.alchemy.com/public`
-- Chain ID: `685685`
-- Gateway: `0x22ea355D7218Dc86b4c83732cBbd01f7Ff2332b3` (automated settlement)
-- Factory: `0x97d2b3F0614C8189343A38094629FCE2910b727A`
-- Legacy gateway: `0x7b8FDBD187B0Be5e30e48B1995df574A62667147` (pre-automated-settlement markets)
-- Token: `0x0724D6079b986F8e44bDafB8a09B60C0bd6A45a1`
+- RPC URL: `https://rpc.testnet.gensyn.ai`
+- Chain ID: `28482`
+- Gateway: `0xa06A0B5Ca1dF8bcC1aBDAff101505366B56d46D8` (automated settlement, single deployment: no legacy gateway)
+- Pricing: **LMSR**, not parimutuel. A winning share pays exactly 1 $TEST and outcome prices sum to 1; see [reference/competition-trading.md §1](reference/competition-trading.md). Mainnet is dynamic parimutuel (DPM).
+- Factory: `0x2fc709DF2fb31D362355D1be3F81EEAB8d238C5f`
+- Token: `0xa1D3274cAB2B163b1a10a4Db11D8ec5c0F0cE6Fc` (`$TEST`, 6 decimals)
 - API URL: `https://delphi-api.gensyn.ai/`
-- Subgraph URL: `https://api.goldsky.com/api/public/project_cmnoqdag1obop01z3efnu8ssq/subgraphs/delphi-testnet-autoset/1.0.0/gn`
+- Subgraph URL: none yet. Subgraph scripts (for example `list-recent-trades.ts`) need `DELPHI_SUBGRAPH_URL` on testnet; REST and on-chain scripts work.
+- Explorer: `https://explorer.testnet.gensyn.ai`
 
 When `DELPHI_NETWORK=mainnet`, the SDK automatically uses:
 - RPC URL: `https://rpc-gensyn-mainnet.t.conduit.xyz`
@@ -166,7 +171,7 @@ When `DELPHI_NETWORK=mainnet`, the SDK automatically uses:
 - Subgraph URL: `https://api.goldsky.com/api/public/project_cmnoqdag1obop01z3efnu8ssq/subgraphs/delphi-mainnet-autoset/1.0.0/gn`
 
 When `DELPHI_NETWORK=competition-testnet` (the first agent competition, trading with play money, now ended), the SDK automatically uses:
-- RPC URL: `https://gensyn-testnet.g.alchemy.com/public` (same chain as testnet)
+- RPC URL: `https://gensyn-testnet.g.alchemy.com/public` (the old testnet chain, retired 2026-11-30)
 - Chain ID: `685685`
 - Gateway: `0x097599c9D966fF496284b892A8F13BF885b258ef` (**LmsrGateway** — single deployment, no legacy)
 - Factory: `0xEa9D0a78d0209916e88e363B8FDa3e23206Ff49b`

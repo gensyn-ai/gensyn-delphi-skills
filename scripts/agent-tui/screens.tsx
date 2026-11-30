@@ -39,9 +39,9 @@ export function Overview({ snap, events, edges }: { snap: Snapshot; events: Agen
       <Box>
         <Panel title="WALLET" flexGrow={1}>
           <Stat label="ETH" value={snap.eth !== undefined ? num(snap.eth, 5) : "—"} />
-          {/* The competition trades TST, not USDC — same 6 decimals, different token. */}
+          {/* The competition trades TST and testnet $TEST, not USDC — same 6 decimals, different tokens. */}
           <Stat
-            label={snap.network.startsWith("competition") ? "TST" : "USDC"}
+            label={snap.network.startsWith("competition") ? "TST" : snap.network === "mainnet" ? "USDC" : "$TEST"}
             value={snap.usdc !== undefined ? usd(snap.usdc) : "—"}
             color="green"
           />
@@ -195,7 +195,7 @@ export function Portfolio({ snap, selected }: { snap: Snapshot; selected: number
       <Panel title="PORTFOLIO">
         <Box flexWrap="wrap">
           {/* Free cash = spendable wallet balance of the collateral token
-              (TST on the competition, USDC otherwise), i.e. buying power not
+              (TST on the competition, $TEST on testnet, USDC on mainnet), i.e. buying power not
               yet deployed into positions. */}
           <Text dimColor>cash </Text>
           <Text color="green" bold>{snap.usdc !== undefined ? usd(snap.usdc) : "—"}</Text>

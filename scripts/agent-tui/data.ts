@@ -4,7 +4,7 @@
  * the subgraph) degrades to an empty section instead of crashing the UI. */
 import { DelphiClient, ERC20_ABI, type Network } from "@gensyn-ai/gensyn-delphi-sdk";
 import { createPublicClient, http } from "viem";
-import { MAINNET_RPC_URL, rpcUrlFor } from "../networks.js";
+import { MAINNET_RPC_URL, TESTNET, rpcUrlFor, testnetConfigFor } from "../networks.js";
 import { readAgentEdges } from "./edges.js";
 import { shortAddr } from "./format.js";
 import { basisKey, computePnl, isLiquidatable, valuePosition } from "./pnl.js";
@@ -19,6 +19,7 @@ function delphi(network: string): DelphiClient {
     c = new DelphiClient({
       network: network as Network,
       rpcUrl: rpcUrlFor(network),
+      ...testnetConfigFor(network),
       extraHeaders: {
         "CF-Access-Client-Id": process.env.CF_ACCESS_ID ?? "",
         "CF-Access-Client-Secret": process.env.CF_ACCESS_SECRET ?? "",
@@ -50,12 +51,14 @@ function publicClient(network: string) {
   let c = publics.get(network);
   if (!c) {
     // RPC endpoint is determined solely by the selected network — no env override.
-    // competition-testnet shares the testnet chain, so it falls through to the
-    // testnet RPC alongside plain testnet.
+    // competition-testnet ran on the old testnet chain (685685); testnet moved to
+    // Conduit (chain 28482) on 2026-11-30.
     const url =
       network === "mainnet"
         ? MAINNET_RPC_URL
-        : "https://gensyn-testnet.g.alchemy.com/public";
+        : network === "competition-testnet"
+          ? "https://gensyn-testnet.g.alchemy.com/public" // old testnet chain (685685), retired
+          : TESTNET.rpcUrl;
     c = createPublicClient({ transport: http(url) });
     publics.set(network, c);
   }

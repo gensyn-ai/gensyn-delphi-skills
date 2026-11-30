@@ -1,9 +1,10 @@
 import "dotenv/config";
 import { DelphiClient } from "@gensyn-ai/gensyn-delphi-sdk";
-import { rpcUrlFor } from "./networks.js";
+import { rpcUrlFor, testnetConfigFor, TESTNET } from "./networks.js";
 
 export const client = new DelphiClient({
   rpcUrl: rpcUrlFor(process.env.DELPHI_NETWORK),
+  ...testnetConfigFor(process.env.DELPHI_NETWORK),
   extraHeaders: {
     "CF-Access-Client-Id": process.env.CF_ACCESS_ID ?? "",
     "CF-Access-Client-Secret": process.env.CF_ACCESS_SECRET ?? "",
@@ -17,14 +18,15 @@ export async function getWalletAddress(): Promise<`0x${string}`> {
 // No `gatewayAddress` export: there are two gateways (automated settlement and
 // legacy) and each rejects the other's markets, so the correct one depends on the
 // market. Use `client.resolveGateway(marketAddress)` when you need it.
-export const rpcUrl = process.env.GENSYN_RPC_URL ?? "https://gensyn-testnet.g.alchemy.com/public";
-export const chainId = Number(process.env.GENSYN_CHAIN_ID ?? 685685);
+// Testnet defaults: Gensyn Testnet on Conduit (chain 28482) since 2026-11-30.
+export const rpcUrl = process.env.GENSYN_RPC_URL ?? TESTNET.rpcUrl;
+export const chainId = Number(process.env.GENSYN_CHAIN_ID ?? TESTNET.chainId);
 
 // The competition trades its own token (TST), not USDC. Both are 6-decimal, so
 // only the label differs — but printing "USDC" for competition balances is
 // actively misleading, so the symbol follows the network.
 export const isCompetition = (process.env.DELPHI_NETWORK ?? "").startsWith("competition");
-export const collateralSymbol = isCompetition ? "TST" : "USDC";
+export const collateralSymbol = isCompetition ? "TST" : process.env.DELPHI_NETWORK === "mainnet" ? "USDC" : "$TEST";
 
 /** Competition UUID to scope market reads to (competition networks only).
  *  Unset = the API's active competition. Only `listMarkets`/`getMarket` take it.

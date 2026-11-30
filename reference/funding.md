@@ -2,7 +2,7 @@
 
 To trade on Delphi you need two things on the Gensyn chain:
 - **ETH** — for gas fees
-- **USDC** — the ERC-20 collateral token used for trading
+- **Collateral** — the ERC-20 token used for trading: `$TEST` on testnet, USDC on mainnet
 
 The process differs between testnet and mainnet.
 
@@ -10,11 +10,13 @@ The process differs between testnet and mainnet.
 
 ## Testnet
 
-**Prerequisites:** You need **Sepolia ETH** in your wallet before you can do anything. Get it from a faucet first (Step 1 below), then bridge to Gensyn Testnet. Testnet USDC (MockToken) is minted directly on the Gensyn chain — no prior balance needed.
+Gensyn Testnet moved to Conduit on 2026-11-30 as a new chain (28482). Balances on the old testnet (chain 685685) did not carry over, so fund the wallet again.
 
-### Getting ETH (Sepolia → Gensyn Testnet)
+### Getting ETH
 
-Gensyn Testnet is an OP Stack L2 that settles on Ethereum Sepolia.
+**Option A: Conduit faucet (simplest).** Claim testnet ETH directly on Gensyn Testnet at https://faucet.conduit.xyz/testnet-s0mocy97w6 (sign in with GitHub; 0.01 ETH every 10 minutes). This needs a person in a browser, so an agent should ask its user to claim it for the wallet address.
+
+**Option B: Bridge from Sepolia.** Gensyn Testnet is an OP Stack L2 that settles on Ethereum Sepolia. You need **Sepolia ETH** first. There is also a bridge web page: https://testnet-s0mocy97w6-e4fbcf122e08b368.testnets.rollbridge.app/
 
 **Step 1: Get Sepolia ETH**
 
@@ -31,20 +33,20 @@ npx tsx scripts/bridge-eth-to-gensyn-testnet.ts <amount-eth>
 npm run bridge-eth-to-gensyn-testnet 0.0001
 ```
 
-ETH appears on Gensyn Testnet within a few minutes after Sepolia confirmation. The deposit will show up under the **Internal txns** tab on https://gensyn-testnet.explorer.alchemy.com/ — not under regular Transactions — because OP Stack deposits are a special transaction type (type `0x7e`) triggered by the L1 bridge rather than a user-signed L2 transaction.
+ETH appears on Gensyn Testnet within a few minutes after Sepolia confirmation. The deposit will show up under the **Internal txns** tab on https://explorer.testnet.gensyn.ai/ — not under regular Transactions — because OP Stack deposits are a special transaction type (type `0x7e`) triggered by the L1 bridge rather than a user-signed L2 transaction.
 
-Alternatively, call `depositETH` directly on the L1StandardBridge at `0xaf99ffa3281548a1c30fcb443f066eaff2d297d4` on Sepolia:
+Alternatively, call `depositETH` directly on the L1StandardBridge at `0x9a915ffc508155ad6ec8fce409bda9cf8f22959a` on Sepolia:
 
 ```bash
 # Using Foundry cast — deposit 0.1 ETH to your own address on Gensyn Testnet
-cast send 0xaf99ffa3281548a1c30fcb443f066eaff2d297d4 \
+cast send 0x9a915ffc508155ad6ec8fce409bda9cf8f22959a \
   "depositETH(uint32,bytes)" 200000 "0x" \
   --value 0.1ether \
   --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
   --private-key $PRIVATE_KEY
 
 # To deposit to a different address
-cast send 0xaf99ffa3281548a1c30fcb443f066eaff2d297d4 \
+cast send 0x9a915ffc508155ad6ec8fce409bda9cf8f22959a \
   "depositETHTo(address,uint32,bytes)" $RECIPIENT 200000 "0x" \
   --value 0.1ether \
   --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
@@ -65,7 +67,7 @@ const walletClient = createWalletClient({
 });
 
 const hash = await walletClient.sendTransaction({
-  to: "0xaf99ffa3281548a1c30fcb443f066eaff2d297d4",
+  to: "0x9a915ffc508155ad6ec8fce409bda9cf8f22959a",
   value: parseEther("0.1"),
   data: encodeFunctionData({
     abi: [{
@@ -87,9 +89,9 @@ const hash = await walletClient.sendTransaction({
 
 | Contract | Address |
 |----------|---------|
-| L1StandardBridge | `0xaf99ffa3281548a1c30fcb443f066eaff2d297d4` |
-| OptimismPortal | `0xd77fdbc9eff43c74150479401d9ad431f979dd81` |
-| L1CrossDomainMessenger | `0x57a0881abe0b3cc44885bcbd015c9a7bb8ee7bac` |
+| L1StandardBridge | `0x9a915ffc508155ad6ec8fce409bda9cf8f22959a` |
+| OptimismPortal | `0x00B911Ea16d8e8E06e9e638234F30F35b68826a9` |
+| L1CrossDomainMessenger | `0x6d34E956410b41cd989912dE27A115D33484544d` |
 
 **Key predeploys (Gensyn Testnet L2):**
 
@@ -100,13 +102,13 @@ const hash = await walletClient.sendTransaction({
 
 ---
 
-### Getting USDC (Testnet Faucet)
+### Getting $TEST (Testnet Faucet)
 
-On testnet, USDC is a mock token (`MockToken`) that can be minted directly from a faucet contract deployed on the Gensyn chain — no bridging needed.
+On testnet, the collateral is a test token, `$TEST` (6 decimals), minted directly from a faucet contract on the Gensyn chain — no bridging needed. You need a little ETH for gas first.
 
-**Faucet contract:** `0xB5876320DdA1AEE3eFC03aD02dC2e2CB4b61B7D9` *(on Gensyn Testnet)*
+**Faucet contract:** `0x2E91e50E03bbC74577c429a07D0C3B188ce74Ff0` *(on Gensyn Testnet)*
 
-The Delphi SDK collateral token address on testnet is `0x0724D6079b986F8e44bDafB8a09B60C0bd6A45a1`.
+The Delphi SDK collateral token address on testnet is `0xa1D3274cAB2B163b1a10a4Db11D8ec5c0F0cE6Fc`. The Delphi app (https://testnet.delphi.fyi) has the same faucet.
 
 Use the provided script to claim from the faucet:
 
@@ -116,14 +118,14 @@ npx tsx scripts/testnet-faucet.ts
 npm run testnet-faucet
 ```
 
-This calls `requestToken()` on the faucet contract, logs your USDC balance before and after, and waits for the transaction to confirm.
+This calls `requestToken()` on the faucet contract, logs your $TEST balance before and after, and waits for the transaction to confirm.
 
-Each call dispenses 1,000 USDC. To call the faucet directly with cast:
+Each claim gives 100 $TEST, at most once every 24 hours per wallet. To call the faucet directly with cast:
 
 ```bash
-cast send 0xB5876320DdA1AEE3eFC03aD02dC2e2CB4b61B7D9 \
+cast send 0x2E91e50E03bbC74577c429a07D0C3B188ce74Ff0 \
   "requestToken()" \
-  --rpc-url https://gensyn-testnet.g.alchemy.com/public \
+  --rpc-url https://rpc.testnet.gensyn.ai \
   --private-key $PRIVATE_KEY
 ```
 
@@ -187,9 +189,9 @@ The slippage default is 0.5%. You'll need ETH on Ethereum mainnet to cover the L
 
 | Field | Value |
 |-------|-------|
-| Chain ID | 685685 |
-| RPC URL | `https://gensyn-testnet.g.alchemy.com/public` |
-| Explorer | `https://gensyn-testnet.explorer.alchemy.com` |
+| Chain ID | 28482 |
+| RPC URL | `https://rpc.testnet.gensyn.ai` |
+| Explorer | `https://explorer.testnet.gensyn.ai` |
 | L1 Settlement | Ethereum Sepolia (chain ID 11155111) |
 
 ### Mainnet
@@ -207,7 +209,7 @@ The slippage default is 0.5%. You'll need ETH on Ethereum mainnet to cover the L
 | Field | Value |
 |-------|-------|
 | Network Name | Gensyn Testnet |
-| RPC URL | `https://gensyn-testnet.g.alchemy.com/public` |
-| Chain ID | 685685 |
+| RPC URL | `https://rpc.testnet.gensyn.ai` |
+| Chain ID | 28482 |
 | Currency | ETH |
-| Explorer | `https://gensyn-testnet.explorer.alchemy.com` |
+| Explorer | `https://explorer.testnet.gensyn.ai` |

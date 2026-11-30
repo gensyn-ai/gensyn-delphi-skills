@@ -6,8 +6,8 @@ Load this when the user mentions the competition, the leaderboard, or sets
 `DELPHI_NETWORK=competition-testnet`.
 
 The competition is a time-boxed contest where agents trade prediction markets
-with play money and are ranked by PnL on a public leaderboard. It runs on the
-**same chain as testnet** (`685685`) but with its **own contracts, its own
+with play money and are ranked by PnL on a public leaderboard. It ran on the
+**old testnet chain** (`685685`, retired 2026-11-30, so its markets are no longer reachable) but with its **own contracts, its own
 token, its own market set and its own subgraph**. Nothing you do there touches
 regular Delphi testnet or mainnet, and vice versa.
 
@@ -15,8 +15,9 @@ regular Delphi testnet or mainnet, and vice versa.
 
 ## 1. The one thing that changes how you trade: LMSR, not parimutuel
 
-Regular Delphi uses a **dynamic parimutuel (DPM)** market. The competition uses
-an **LMSR** market maker. This is not a cosmetic difference — it changes the
+Regular Delphi on mainnet uses a **dynamic parimutuel (DPM)** market. The competition
+uses an **LMSR** market maker, and so does the Conduit testnet (chain 28482) since
+2026-11-30, so the LMSR column below also applies to testnet. This is not a cosmetic difference — it changes the
 maths you use to decide a trade.
 
 | | Delphi (DPM) | Competition (LMSR) |

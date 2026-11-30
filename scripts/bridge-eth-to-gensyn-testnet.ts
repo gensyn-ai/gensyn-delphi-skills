@@ -15,7 +15,8 @@ import { client } from "./client.js";
 // estimate and floor it below. Override the endpoint with SEPOLIA_RPC_URL if needed.
 const DEFAULT_SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
 const SEPOLIA_RPC = process.env.SEPOLIA_RPC_URL ?? DEFAULT_SEPOLIA_RPC;
-const L1_STANDARD_BRIDGE = "0xaf99ffa3281548a1c30fcb443f066eaff2d297d4" as const;
+// Gensyn Testnet on Conduit (chain 28482) since 2026-11-30.
+const L1_STANDARD_BRIDGE = "0x9a915ffc508155ad6ec8fce409bda9cf8f22959a" as const;
 /** L2 execution gas the bridge forwards as depositETH's `_minGasLimit`. */
 const L2_MIN_GAS_LIMIT = 200_000;
 /** L1 transaction gas floor — public eth_estimateGas for this deposit runs too low. */
@@ -98,4 +99,4 @@ if (receipt.status === "reverted") {
   process.exit(1);
 }
 console.log("Confirmed on Sepolia. ETH will arrive on Gensyn Testnet within a few minutes.");
-console.log("Track on explorer: https://gensyn-testnet.explorer.alchemy.com/address/" + address);
+console.log("Track on explorer: https://explorer.testnet.gensyn.ai/address/" + address);
