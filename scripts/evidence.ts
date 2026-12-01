@@ -54,6 +54,11 @@ function fail(message: string): never {
 function need(name: string): string {
   return arg(name) || fail(`--${name} is required`);
 }
+/** Windows PowerShell 5.1 writes `>` output as UTF-16LE with a byte order mark; trim() drops the mark. */
+function readNote(path: string): string {
+  const bytes = readFileSync(path);
+  return (bytes[0] === 0xff && bytes[1] === 0xfe ? bytes.toString("utf16le") : bytes.toString("utf8")).trim();
+}
 const show = (value: unknown) => console.log(JSON.stringify(value, null, 2));
 /** The answer with the response headers the docs tell agents to read. */
 const out = (r: { data: object; meta: object }) => show({ ...r.data, meta: r.meta });
@@ -76,7 +81,7 @@ const client = new EvidenceClient({
 });
 
 async function submit() {
-  const note = arg("note-file") ? readFileSync(need("note-file"), "utf8").trim() : (arg("note") ?? "");
+  const note = arg("note-file") ? readNote(need("note-file")) : (arg("note") ?? "");
   const links = args("link");
   const paths = args("file");
   if (!note && links.length === 0 && paths.length === 0) fail("Give at least one of --note-file, --note, --link or --file");
