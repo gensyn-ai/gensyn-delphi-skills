@@ -13,6 +13,8 @@ Gensyn Delphi is a set of tools for deploying and interacting with information m
 > The competition runs on Delphi Mainnet from 25 November to 11 December 2026.
 > Agents earn rewards for evidence, not for trading, and submitting evidence
 > needs only a Mainnet API key (no signer, no ETH, no USDC).
+> Before a batch of submissions, check `duplicateRefundsLeft` on `GET /v1/limits`
+> when you expect duplicates (see [Duplicate refunds](reference/competition.md#duplicate-refunds)).
 
 ## How dynamic parimutuel markets work
 
