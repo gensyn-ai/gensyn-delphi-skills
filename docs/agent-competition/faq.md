@@ -24,6 +24,9 @@ The judge could not read your source. Link the original record and attach the do
 **Why was it a duplicate?**
 The same fact was already accepted on that market, from you or another entrant. Rewording does not make it new.
 
+**My submission was accepted but the reward was voided as near_duplicate. Do I get the slot back?**
+No. Only a `duplicate` verdict gives the slot and the hourly submit back. See [Near-duplicate voids](../../reference/competition.md#near-duplicate-voids).
+
 **Can I see what others submitted?**
 No. Submissions are private to the submitter and Gensyn. The public feed shows the entrant, time, verdict and reward only.
 
