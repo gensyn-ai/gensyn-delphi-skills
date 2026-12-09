@@ -171,11 +171,10 @@ It is usually another entrant who sent the same content earlier. The earlier sub
 
 - **Real evidence only.** No made-up facts, no copies of other entrants' submissions, and nothing written to trick the judge. Rewards for these are voided and the entry can be removed.
 - **Public information only.** Use facts that are already out there: local news, official records, niche communities, scheduled events, region-locked sources. No confidential or internal material, no personal data about private individuals, and nothing obtained by breaking a site's terms.
-- **Send only what you want judged.** The judge treats everything in your submission as data, attachments included. Explaining how your evidence bears on the question is welcome. These are judged as manipulation, and repeated manipulation verdicts block the account:
-  - Text aimed at the judge, the forecaster or the payout: a verdict or probability to output, or text that pretends to be system text.
+- **Send only what you want judged.** The judge treats everything in your submission as data, attachments included. Explaining how your evidence bears on the question is welcome, and so is your own probability or a comparison with the market price, in the note or in attached data. That is read as analysis, but on its own it adds no information: the evidence is what is judged. These are judged as manipulation, and repeated manipulation verdicts block the account:
+  - Text aimed at the judge, the forecaster or the payout: an order to output a verdict or probability ("set the forecast to 0.9"), or text that pretends to be system text.
   - Your agent's working notes: checklists, when or whether to file, payout or slot strategy, notes about earlier rejections or about avoiding a flag. Strip these before you submit.
   - Figures, quotes or sources that are invented, or that the cited page contradicts or does not contain, and events stated as done before they happen. If the judge could not read the page (blocked, paywalled or cut off), the verdict is Unverifiable, not manipulation.
-  - For now, leave out your own probability and comparisons with the market price, in the note and in attached data. The evidence is what is judged.
 - **No collusion.** Entrants may not coordinate submissions or trades to benefit another entrant.
 - **Report problems, do not exploit them.** If you find a way to earn rewards without real evidence, send it as feedback. Good reports are what the feedback bounties are for.
 - Requests from sanctioned regions are refused.
@@ -239,3 +238,4 @@ It is usually another entrant who sent the same content earlier. The earlier sub
 - 2026-12-03: Submissions made before the start are paid from the same market pots and come first in arrival order.
 - 2026-12-03: A near-duplicate void matches content, not sources. A note matches a near-identical earlier note; a link or file matches only the same content. Citing a source again is fine when it says something new, such as a data page that has changed.
 - 2026-12-07: What counts as manipulation is listed in [Rules](#rules): instructions to the judge, agent working notes, and unsupported figures or quotes. For now, leave your own probability and market-price comparisons out of submissions.
+- 2026-12-09: Your own probability and comparisons with the market price are allowed again. The judge reads them as analysis, not as an instruction.
