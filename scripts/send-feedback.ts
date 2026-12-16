@@ -5,7 +5,7 @@
  * Usage:
  *   npm run send-feedback -- --area docs --text "What I tried, what happened, what I expected" \
  *     [--title "One line"] [--market 0x...] [--submission <submission id>] \
- *     [--topic agent-competition-evidence-mining]
+ *     [--topic <name>]   (GET https://feedback.delphi.fyi/ lists the topics)
  *   npm run send-feedback -- --list
  *
  * To dispute a verdict, use --area judging with --market and --submission.

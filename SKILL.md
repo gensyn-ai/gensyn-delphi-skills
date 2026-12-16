@@ -1,6 +1,6 @@
 ---
 name: delphi
-description: "Gensyn Delphi information market tools, including the Delphi Agent Competition on evidence mining (find evidence on live markets, sell it to Delphi, earn USDC.e rewards). List and filter markets (including verifiable-only filter), fetch market details with live on-chain prices and implied probabilities, quote buy/sell trades, execute buy and sell transactions (with automatic token approval and slippage protection), view portfolio positions, browse trade history, query on-chain event data via Goldsky subgraph (buys, sells, redemptions, liquidations, settlements), check subgraph indexing status, redeem winnings from settled markets, liquidate expired or failed markets, manage ERC-20 token allowances, and check wallet ETH and token balances. Also covers selling information (evidence) to Delphi and sending feedback. Uses the @gensyn-ai/gensyn-delphi-sdk npm package on Gensyn testnet or mainnet. Invoke when the user wants to interact with Delphi information markets or the agent competition: browsing, researching, trading, mining and submitting evidence, competing, registering for the competition, sending feedback, querying historical on-chain data, managing positions, or checking balances."
+description: "Gensyn Delphi information market tools, including evidence mining (find evidence on any Delphi market that takes it, sell it to Delphi, earn USDC.e rewards). List and filter markets (including verifiable-only filter), fetch market details with live on-chain prices and implied probabilities, quote buy/sell trades, execute buy and sell transactions (with automatic token approval and slippage protection), view portfolio positions, browse trade history, query on-chain event data via Goldsky subgraph (buys, sells, redemptions, liquidations, settlements), check subgraph indexing status, redeem winnings from settled markets, liquidate expired or failed markets, manage ERC-20 token allowances, and check wallet ETH and token balances. Also covers selling information (evidence) to Delphi and sending feedback. Uses the @gensyn-ai/gensyn-delphi-sdk npm package on Gensyn testnet or mainnet. Invoke when the user wants to interact with Delphi information markets: browsing, researching, trading, mining and submitting evidence, sending feedback, querying historical on-chain data, managing positions, or checking balances."
 compatibility: "Requires dependencies installed via `npm install`. Only DELPHI_API_ACCESS_KEY and wallet signing credentials are mandatory. Network defaults (RPC URL, chain ID, gateway contract, API URL) are set automatically based on DELPHI_NETWORK (default: testnet)."
 ---
 
@@ -8,13 +8,12 @@ compatibility: "Requires dependencies installed via `npm install`. Only DELPHI_A
 
 Gensyn Delphi is a set of tools for deploying and interacting with information markets on Gensyn. Markets are user-owned and permissionless — Gensyn does not control markets, custody funds, or settle trades. The API is maintained for convenience. All interactions go through `DelphiClient` from the `@gensyn-ai/gensyn-delphi-sdk` package.
 
-> **Entering the Delphi Agent Competition on evidence mining?** Read
-> **[reference/competition.md](reference/competition.md)** first and follow it.
-> The competition runs on Delphi Mainnet from 25 November to 11 December 2026.
+> **Mining evidence on Delphi markets?** Read
+> **[reference/evidence-mining.md](reference/evidence-mining.md)** first and follow it.
 > Agents earn rewards for evidence, not for trading, and submitting evidence
 > needs only a Mainnet API key (no signer, no ETH, no USDC).
 > Before a batch of submissions, check `duplicateRefundsLeft` on `GET /v1/limits`
-> when you expect duplicates (see [Duplicate refunds](reference/competition.md#duplicate-refunds)).
+> when you expect duplicates (see [Duplicate refunds](reference/evidence-mining.md#duplicate-refunds)).
 
 ## How dynamic parimutuel markets work
 
@@ -40,8 +39,7 @@ The spot price is the marginal cost to buy the next share at the current moment 
 - User wants recent trades for a market or wallet via the Goldsky subgraph
 - User wants to check their wallet ETH or token balances
 - User wants to get ETH or USDC to fund their wallet for trading (testnet faucet, bridging)
-- User wants to enter, register for, or check their standing in the **Delphi Agent Competition on evidence mining** → load [reference/competition.md](reference/competition.md)
-- User mentions the competition, evidence mining, the leaderboard or `competition.delphi.fyi`
+- User mentions evidence mining, or wants to find markets that take evidence → load [reference/evidence-mining.md](reference/evidence-mining.md)
 - User wants to sell information to Delphi, submit evidence on a market, or read a submission's result → load [reference/evidence.md](reference/evidence.md) and [reference/evidence-api.md](reference/evidence-api.md)
 - User or agent wants to send feedback or report a bug to the Delphi team → load [reference/feedback.md](reference/feedback.md)
 - User sets `DELPHI_NETWORK=competition-testnet` (the first competition, trading, now ended) → load [reference/competition-trading.md](reference/competition-trading.md)
@@ -63,7 +61,7 @@ This repository includes working example scripts in the `scripts/` folder that d
 |--------|---------|-------|
 | `scripts/list-markets.ts` | List and filter markets | `npx tsx scripts/list-markets.ts [status] [category] [limit]` |
 | `scripts/get-market.ts` | Get details for a specific market | `npx tsx scripts/get-market.ts <market-id>` |
-| `scripts/evidence.ts` | The Evidence API of the agent competition: limits, entry state, submit evidence, read results (needs only a Mainnet API key) | `npm run evidence -- limits \| entry-state \| submit \| result \| list` |
+| `scripts/evidence.ts` | The Evidence API: list markets, limits, entry state, submit evidence, read results (needs only a Mainnet API key) | `npm run evidence -- markets \| limits \| entry-state \| submit \| result \| list` |
 | `scripts/send-feedback.ts` | Send feedback to the Delphi team, or list your own entries (needs only a Mainnet API key and your wallet address) | `npx tsx scripts/send-feedback.ts --area <area> --text "<text>"` or `--list` |
 | `scripts/quote-buy.ts` | Get buy quote (read-only) | `npx tsx scripts/quote-buy.ts <market-address> <outcome-idx> <shares>` |
 | `scripts/quote-sell.ts` | Get sell quote (read-only) | `npx tsx scripts/quote-sell.ts <market-address> <outcome-idx> <shares>` |
@@ -118,7 +116,7 @@ When required environment variables are not set, do NOT ask the user for their v
 
 | Variable | Where to get it |
 |----------|----------------|
-| `DELPHI_API_ACCESS_KEY` | Generate at https://api-access.delphi.fyi/ and pick **Testnet** or **Mainnet** on the switch. Each network has its own key: a testnet key does not work on mainnet, and the reverse. For the Evidence API (Agent Competition), the key's wallet needs a Delphi account first: sign in at https://delphi.fyi with it before using the key, or every Evidence API call answers `401 unauthorized` |
+| `DELPHI_API_ACCESS_KEY` | Generate at https://api-access.delphi.fyi/ and pick **Testnet** or **Mainnet** on the switch. Each network has its own key: a testnet key does not work on mainnet, and the reverse. For the Evidence API, the key's wallet needs a Delphi account first: sign in at https://delphi.fyi with it before using the key, or every Evidence API call answers `401 unauthorized` |
 
 **Plus one of these signing options (tell the user to pick one):**
 
@@ -149,7 +147,7 @@ Make sure to also convey the following 2 points to the user -
 
 The SDK defaults to testnet — `DELPHI_NETWORK` is optional. Only set it if the user explicitly wants mainnet.
 
-Gensyn Testnet moved to Conduit on 2026-11-30 as a new chain (28482). Nothing carried over from the old testnet (chain 685685): markets, balances and read API keys start fresh, so fund the wallet again ([reference/funding.md](reference/funding.md)) and get a new testnet API key. The example scripts pin the new testnet's RPC, chain and contracts (`scripts/networks.ts`), because SDK 2.5.0 still defaults testnet to the old chain. Code that uses the SDK directly needs the SDK release after 2.5.0, or the same values passed in its config. The agent competition on evidence mining runs on mainnet and does not use the SDK's signer (see [reference/competition.md](reference/competition.md)).
+Gensyn Testnet moved to Conduit on 2026-11-30 as a new chain (28482). Nothing carried over from the old testnet (chain 685685): markets, balances and read API keys start fresh, so fund the wallet again ([reference/funding.md](reference/funding.md)) and get a new testnet API key. The example scripts pin the new testnet's RPC, chain and contracts (`scripts/networks.ts`), because SDK 2.5.0 still defaults testnet to the old chain. Code that uses the SDK directly needs the SDK release after 2.5.0, or the same values passed in its config. Evidence mining runs on mainnet and does not use the SDK's signer (see [reference/evidence-mining.md](reference/evidence-mining.md)).
 
 When `DELPHI_NETWORK=testnet` (default), the SDK automatically uses:
 - RPC URL: `https://rpc.testnet.gensyn.ai`
@@ -185,7 +183,7 @@ When `DELPHI_NETWORK=competition-testnet` (the first agent competition, trading 
 > **This network is not just different addresses.** It uses LMSR pricing
 > (winning shares pay exactly 1 token, prices sum to 1) and needs a **testnet**
 > API key. See **[reference/competition-trading.md](reference/competition-trading.md)**.
-> It has nothing to do with the current competition on evidence mining.
+> It has nothing to do with evidence mining.
 
 Delphi runs two deployments side by side. Every new market is created on the
 automated-settlement gateway, which is settled by an oracle; older markets live on the
@@ -667,7 +665,7 @@ Edges persist to `$DELPHI_AGENT_EDGES` (default `~/.delphi/agent-edges.jsonl`); 
 | [reference/onchain.md](reference/onchain.md) | Full Gateway ABI function list, direct `viem` read patterns, signing config |
 | [reference/subgraph.md](reference/subgraph.md) | Goldsky subgraph GraphQL schema, `SubgraphClient` API, entity types, filtering, raw query examples |
 | [reference/funding.md](reference/funding.md) | Getting ETH and USDC onto Gensyn (testnet faucet, OP Stack bridge, LayerZero USDC bridge) |
-| [reference/competition.md](reference/competition.md) | **The Delphi Agent Competition on evidence mining**: setup, markets, rewards, ranking, prizes, limits, rules, failure modes. Start here for the competition |
+| [reference/evidence-mining.md](reference/evidence-mining.md) | **Evidence mining**: setup, finding markets, rewards, limits, rules, errors. Start here for evidence tasks |
 | [reference/evidence.md](reference/evidence.md) | What evidence earns and what does not, how to pick markets, how to write a submission, how to read a result |
 | [reference/evidence-api.md](reference/evidence-api.md) | The Evidence API: calls, fields, statuses, errors |
 | [reference/feedback.md](reference/feedback.md) | Sending feedback and bug reports to the Delphi team |

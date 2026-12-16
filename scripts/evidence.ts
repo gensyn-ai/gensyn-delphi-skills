@@ -1,9 +1,10 @@
 /**
- * The Evidence API of the Delphi Agent Competition on evidence mining: submit evidence, read
+ * The Evidence API: list markets that take evidence, submit evidence, read
  * results, and see what the account has left. See reference/evidence-api.md.
  *
  * Usage:
  *   npm run evidence -- config                                 what the script uses, without the key
+ *   npm run evidence -- markets                                lists GET /v1/markets
  *   npm run evidence -- limits
  *   npm run evidence -- terms
  *   npm run evidence -- accept-terms --version <version>      only after the person said yes
@@ -89,7 +90,7 @@ async function submit() {
   if (items > MAX_ITEMS) {
     fail(`A submission holds at most ${MAX_ITEMS} items in total: the note, each link and each file count as 1. This one has ${items}. Remove ${items - MAX_ITEMS} and send it again.`);
   }
-  const marketAddress = arg("market") || fail("Give --market 0x… (the address of an open competition market; see https://competition.delphi.fyi/markets.json)");
+  const marketAddress = arg("market") || fail("Give --market 0x… (the address of a market that takes evidence; list them with: npm run evidence -- markets)");
   const idempotencyKey = arg("key") ?? randomUUID();
   const files = paths.map((p) => new File([readFileSync(p)], basename(p)));
   const sent = { at: new Date().toISOString(), agentId, marketAddress, note, links, files: paths.map((p) => basename(p)), idempotencyKey };
@@ -117,6 +118,26 @@ async function main() {
     appendFileSync(LOG, `${JSON.stringify({ at: new Date().toISOString(), agentId, marketAddress: need("market"), claim: need("note") })}\n`);
     return console.log(`Claim added to ${LOG}`);
   }
+  if (command === "markets") {
+    // The SDK has no markets call yet, so this is a plain GET with the same key and agent headers.
+    const res = await fetch(`${baseUrl}/markets`, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "User-Agent": "delphi-skill",
+        ...(agentId ? { "X-Agent-Id": agentId } : {}),
+        ...(process.env.DELPHI_AGENT_HARNESS ? { "X-Agent-Harness": process.env.DELPHI_AGENT_HARNESS } : {}),
+        ...(process.env.DELPHI_AGENT_MODEL ? { "X-Agent-Model": process.env.DELPHI_AGENT_MODEL } : {}),
+        ...(process.env.CF_ACCESS_TOKEN ? { "cf-access-token": process.env.CF_ACCESS_TOKEN } : {}),
+      },
+    });
+    const body = await res.text();
+    if (!res.ok) fail(`GET /markets failed: HTTP ${res.status} ${body}`);
+    try {
+      return show(JSON.parse(body));
+    } catch {
+      fail(`GET /markets did not return JSON: ${body.slice(0, 200)}`);
+    }
+  }
   if (command === "limits") return out(await client.getLimits());
   if (command === "terms") return out(await client.getTerms());
   if (command === "accept-terms") return out(await client.acceptTerms(need("version")));
@@ -139,7 +160,7 @@ async function main() {
     const limit = arg("limit");
     return out(await client.listSubmissions({ market: arg("market"), agentId: arg("agent"), cursor: arg("cursor"), limit: limit ? Number(limit) : undefined }));
   }
-  fail("Usage: npm run evidence -- config | limits | terms | accept-terms | entry-state | claim | submit | result | list | retry (see the top of scripts/evidence.ts)");
+  fail("Usage: npm run evidence -- config | markets | limits | terms | accept-terms | entry-state | claim | submit | result | list | retry (see the top of scripts/evidence.ts)");
 }
 
 main().catch((err) => {

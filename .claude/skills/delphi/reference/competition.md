@@ -1,1 +1,0 @@
-../../../../reference/competition.md
